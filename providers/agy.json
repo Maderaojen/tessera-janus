@@ -1,0 +1,13 @@
+{
+  "binary": "agy",
+  "binaryEnv": "JANUS_AGY_BIN",
+  "isolationMode": "home",
+  "envVar": "HOME",
+  "nativeHome": ".gemini/antigravity-cli",
+  "conversationSubdir": ".gemini/antigravity-cli/conversations",
+  "nativeConversationSubdir": "conversations",
+  "skillSubdir": ".gemini/config/skills",
+  "preserveHostXdg": true,
+  "preserveGitConfig": true,
+  "loginEnv": ["AGY_ADC_AUTH"]
+}

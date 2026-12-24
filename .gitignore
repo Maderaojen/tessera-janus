@@ -1,0 +1,29 @@
+# Local Janus configuration and generated profile launchers
+.janus/
+.aicli/
+
+# Build artifacts
+dist/
+/janus
+/janus.exe
+__pycache__/
+
+# User-specific configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Temporary files
+*.log
+*.tmp
+tmp/
+temp/
+.release/

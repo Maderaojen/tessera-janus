@@ -1,0 +1,32 @@
+#!/bin/bash
+# Entry point of a rollout release (platform.json run.janus / run.janus-cli; ADR-005).
+# One release serves every host, so it carries a janus per OS/CPU in ../libexec;
+# this picks the one for this machine and runs it under the name it was called by
+# ($0), so `janus-cli` still opens the control panel. bash 3.2 (macOS) compatible:
+# no readlink -f.
+set -eu
+self=$0
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case $link in
+    /*) self=$link ;;
+    *) self=$(dirname "$self")/$link ;;
+  esac
+done
+root=$(cd "$(dirname "$self")/.." && pwd -P)
+case $(uname -s) in
+  Linux) os=linux ;;
+  Darwin) os=darwin ;;
+  *) echo "janus: no build for $(uname -s) in $root/libexec" >&2; exit 1 ;;
+esac
+case $(uname -m) in
+  x86_64 | amd64) arch=amd64 ;;
+  arm64 | aarch64) arch=arm64 ;;
+  *) echo "janus: no build for $(uname -m) in $root/libexec" >&2; exit 1 ;;
+esac
+bin=$root/libexec/janus-$os-$arch
+if [ ! -x "$bin" ]; then
+  echo "janus: no build for $os/$arch in $root/libexec" >&2
+  exit 1
+fi
+exec -a "$0" "$bin" "$@"

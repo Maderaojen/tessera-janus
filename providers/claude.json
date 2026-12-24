@@ -1,0 +1,11 @@
+{
+  "binary": "claude",
+  "binaryEnv": "JANUS_CLAUDE_BIN",
+  "isolationMode": "env",
+  "envVar": "CLAUDE_CONFIG_DIR",
+  "nativeHome": ".claude",
+  "conversationSubdir": "projects",
+  "nativeConversationSubdir": "projects",
+  "skillSubdir": "skills",
+  "loginEnv": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN"]
+}

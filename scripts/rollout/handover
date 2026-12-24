@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Hand ~/.local/bin/janus and janus-cli from Janus's own installer to rollout, or back (ADR-005).
+#   handover take    after `rollout place tessera-janus … --prepare` put a release in releases/: record the
+#                    two links (into ~/.local/share/janus) and move them away, so rollout can link
+#                    them (it only takes over links into a git checkout)
+#   handover back    rollout unplace tessera-janus, then link both to ~/.local/share/janus/current again
+#   handover status  print where both point
+# Touches only those two links and its record (~/.local/state/janus/handover-links); never the
+# profiles, the wrappers, or ~/.local/share/janus. Running it twice gives the same result.
+set -euo pipefail
+
+BIN="${JANUS_BIN_DIR:-$HOME/.local/bin}"
+OLD="${JANUS_DATA_DIR:-$HOME/.local/share/janus}"
+OPT="$HOME/.local/opt/tessera-janus"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/janus"
+RECORD="$STATE/handover-links"
+NAMES=(janus janus-cli)
+
+say() { echo "janus handover: $*"; }
+
+status() {
+  for n in "${NAMES[@]}"; do
+    if [ -L "$BIN/$n" ]; then echo "$n -> $(readlink "$BIN/$n")"; elif [ -e "$BIN/$n" ]; then echo "$n: not a link"; else echo "$n: missing"; fi
+  done
+}
+
+placed() {   # rollout has a placement of tessera-janus
+  rollout status --json | python3 -c '
+import json, sys
+sys.exit(0 if any(p.get("project") == "tessera-janus" for p in json.load(sys.stdin).get("placements", [])) else 1)'
+}
+
+release_ready() {   # a release rollout built here starts (a --prepare placement holds on the old links with no
+                    # "staged" yet, RO-LINK, but its release is already in releases/)
+  local entry
+  for entry in "$OPT"/releases/*/janus/.release/janus/bin/janus; do
+    [ -x "$entry" ] && "$entry" --version >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
+take() {
+  command -v rollout >/dev/null || { say "rollout is not installed"; exit 1; }
+  placed && release_ready || { say "no tessera-janus release here yet: rollout place tessera-janus … --prepare, rollout now tessera-janus first"; exit 1; }
+  for n in "${NAMES[@]}"; do
+    link="$BIN/$n"
+    [ -L "$link" ] || [ ! -e "$link" ] || { say "$link is not a link; not touching it"; exit 2; }
+    [ -L "$link" ] || continue
+    target="$(readlink "$link")"
+    case "$target" in
+      "$OPT"/*) continue ;;
+      "$OLD"/*) ;;
+      *) say "$link points at $target, not Janus's own install; not touching it"; exit 2 ;;
+    esac
+  done
+  mkdir -p "$STATE"
+  for n in "${NAMES[@]}"; do
+    link="$BIN/$n"
+    [ -L "$link" ] || continue
+    target="$(readlink "$link")"
+    case "$target" in "$OPT"/*) continue ;; esac
+    grep -q "^$n	" "$RECORD" 2>/dev/null || printf '%s\t%s\n' "$n" "$target" >> "$RECORD"
+    rm "$link"
+    say "moved $link away (was -> $target)"
+  done
+}
+
+back() {
+  if command -v rollout >/dev/null && placed; then
+    rollout unplace tessera-janus
+  fi
+  for n in "${NAMES[@]}"; do
+    link="$BIN/$n"
+    target="$(sed -n "s/^$n	//p" "$RECORD" 2>/dev/null | head -1)"
+    [ -n "$target" ] || target="$OLD/current/bin/janus"
+    if [ -L "$link" ]; then
+      case "$(readlink "$link")" in
+        "$OPT"/*) rm "$link" ;;
+        *) continue ;;
+      esac
+    fi
+    [ -e "$link" ] && continue
+    [ -x "$target" ] || { say "$target is gone; reinstall with scripts/install-from-source.sh"; exit 1; }
+    ln -s "$target" "$link"
+    say "$link -> $target"
+  done
+}
+
+case "${1:-}" in
+  take) take; status ;;
+  back) back; status ;;
+  status) status ;;
+  *) echo "usage: handover take|back|status" >&2; exit 2 ;;
+esac

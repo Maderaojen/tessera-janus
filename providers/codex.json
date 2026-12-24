@@ -1,0 +1,11 @@
+{
+  "binary": "codex",
+  "binaryEnv": "JANUS_CODEX_BIN",
+  "isolationMode": "env",
+  "envVar": "CODEX_HOME",
+  "nativeHome": ".codex",
+  "conversationSubdir": "sessions",
+  "nativeConversationSubdir": "sessions",
+  "skillSubdir": "skills",
+  "loginEnv": ["CODEX_API_KEY", "CODEX_ACCESS_TOKEN"]
+}

@@ -1,0 +1,2 @@
+# The scripts also run in Git Bash on Windows, which does not take other line ends.
+* text=auto eol=lf

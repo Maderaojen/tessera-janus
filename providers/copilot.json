@@ -1,0 +1,11 @@
+{
+  "binary": "copilot",
+  "binaryEnv": "JANUS_COPILOT_BIN",
+  "isolationMode": "env",
+  "envVar": "COPILOT_HOME",
+  "nativeHome": ".copilot",
+  "conversationSubdir": "",
+  "nativeConversationSubdir": "",
+  "skillSubdir": "skills",
+  "loginEnv": ["COPILOT_GITHUB_TOKEN", "GH_TOKEN", "GITHUB_TOKEN"]
+}

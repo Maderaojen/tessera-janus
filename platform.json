@@ -1,0 +1,50 @@
+{
+  "format": "platform-project/1",
+  "id": "tessera-janus",
+  "branch": "main",
+  "build": {
+    "janus": {
+      "runs_with": ["go", "shell"],
+      "env": {"go": "1.26.12"},
+      "needs": [],
+      "run": "scripts/rollout/build.sh",
+      "outputs": [".release/janus"],
+      "timeout": 600,
+      "retry_safe": true
+    }
+  },
+  "run": {
+    "janus": {
+      "kind": "command",
+      "from": "janus",
+      "path": ".release/janus/bin/janus"
+    },
+    "janus-cli": {
+      "kind": "command",
+      "from": "janus",
+      "path": ".release/janus/bin/janus"
+    }
+  },
+  "health": {
+    "janus": {
+      "command": "janus/.release/janus/bin/janus --version >/dev/null",
+      "seconds": 30
+    }
+  },
+  "test": {
+    "checks": {
+      "runs_with": ["go", "shell"],
+      "env": {"go": "1.26.12"},
+      "needs": [],
+      "tiers": ["pr"],
+      "run": "scripts/check.sh",
+      "retry_safe": true,
+      "max_shards": 1
+    }
+  },
+  "fleet": {
+    "repo": "github:Maderaojen/tessera-janus",
+    "name": "tessera-janus",
+    "hosted_policy": "off"
+  }
+}

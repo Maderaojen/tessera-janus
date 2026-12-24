@@ -1,0 +1,61 @@
+# A tag such as v0.5.0 becomes a release: the tag has to be the version of the
+# program, every check has to pass, and only the last job may write.
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: check and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5 # v5.5.0
+        with:
+          go-version: '1.26.12'
+          cache: false # nothing from other runs goes into a release
+      - name: The tag is the version, and is on main
+        run: |
+          mkdir -p out
+          scripts/release-notes.sh "$GITHUB_REF_NAME" > out/notes.md
+          git merge-base --is-ancestor HEAD origin/main || { echo "This tag is not on main." >&2; exit 1; }
+      - run: scripts/check.sh
+      - run: scripts/build-release.sh out/dist
+      - name: The installer, with these files
+        run: go test -count=1 -v -run TestRealRelease ./scripts
+        env:
+          JANUS_RELEASE: ${{ github.workspace }}/out/dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release
+          path: out/
+          if-no-files-found: error
+          retention-days: 5
+  publish:
+    name: publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # to make the release
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release
+          path: out
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd out/dist && sha256sum -c SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Janus ${GITHUB_REF_NAME#v}" --notes-file out/notes.md out/dist/*
