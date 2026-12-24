@@ -132,15 +132,17 @@ Janus 有英文和繁體中文，會依照系統的語言顯示，也可以用 `
 
 `janus --help` 列出所有指令。寫腳本時可以用 `janus list --json` 和 `janus paths --json`。
 
-## 一起使用
+## 同一位作者的其他工具
 
-- [Tessera Hestia](https://github.com/Maderaojen/tessera-hestia)：用手機操作電腦終端機裡的 AI 工具，
-  會自動找到 Janus 的帳號設定。Janus 同屬 Tessera 系列，不裝 Hestia 也能使用。
-- [Foruli](https://github.com/Maderaojen/foruli)：將終端機裡的資料夾分組。用 AI 分組時，可以選擇
-  Janus 的帳號設定。
+- [Tessera Hestia](https://github.com/Maderaojen/tessera-hestia)：用手機操作電腦終端機裡的 AI 工具。
+- [Foruli](https://github.com/Maderaojen/foruli)：將終端機裡的資料夾分組，不會搬動它們。
+- [specula](https://github.com/Maderaojen/specula)：在終端機裡看檔案，包括文字、圖片、
+  PDF、Office 文件和壓縮檔。
+- [instrumenta](https://github.com/Maderaojen/instrumenta)：在 Linux 上管理 USB 隨身碟，
+  可以掛載、檢查、備份、格式化，以及製作系統安裝碟。
 
-同一位作者的其他終端機工具：[specula](https://github.com/Maderaojen/specula) 可以檢視檔案，
-[instrumenta](https://github.com/Maderaojen/instrumenta) 是一組維護 Linux 電腦的工具。
+Hestia 會自動找到 Janus 的帳號設定；Foruli 用 AI 分組時，也可以選擇其中一個。
+不裝它們，Janus 也能使用。
 
 ## 參與開發
 

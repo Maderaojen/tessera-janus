@@ -146,17 +146,19 @@ Janus speaks English and Traditional Chinese and follows your system's language.
 `janus --help` lists every command. For scripts there are `janus list --json` and
 `janus paths --json`.
 
-## Works with
+## Other tools by the same maker
 
 - [Tessera Hestia](https://github.com/Maderaojen/tessera-hestia): use the AI tools in
-  your computer's terminal from your phone. It finds your Janus profiles. Janus is part
-  of the same Tessera family and works without it.
-- [Foruli](https://github.com/Maderaojen/foruli): groups the folders in your terminal.
-  When it groups with AI, you can choose a Janus profile.
+  your computer's terminal from your phone.
+- [Foruli](https://github.com/Maderaojen/foruli): groups the folders in your terminal
+  without moving them.
+- [specula](https://github.com/Maderaojen/specula): looks at files in the terminal:
+  text, pictures, PDF, Office documents, archives.
+- [instrumenta](https://github.com/Maderaojen/instrumenta): looks after USB drives on
+  Linux: mount, check, back up, format, and make one that installs an operating system.
 
-By the same maker, for the terminal: [specula](https://github.com/Maderaojen/specula)
-shows files, and [instrumenta](https://github.com/Maderaojen/instrumenta) is a set of
-tools for looking after a Linux computer.
+Hestia finds your Janus profiles by itself. When Foruli groups with AI, you can choose
+one. Janus works without either of them.
 
 ## Contributing
 
