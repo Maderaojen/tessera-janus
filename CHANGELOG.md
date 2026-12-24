@@ -19,6 +19,6 @@ The first public version.
 
 Good to know:
 
-- Only Claude Code has been tried in practice. For Antigravity CLI it is not confirmed
+- Only Claude Code has been tried in practice, and only on Linux. For Antigravity CLI it is not confirmed
   that several accounts work: it may keep its login outside the profile.
 - Janus is unofficial, and for accounts you are entitled to use yourself.

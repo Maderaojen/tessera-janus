@@ -118,7 +118,7 @@ delete the line from the startup file of your shell.
 
 | Tool | |
 | --- | --- |
-| Claude Code (`claude`) | in use with several accounts |
+| Claude Code (`claude`) | in use with several accounts on Linux; not yet on macOS and Windows, where only Janus itself was tested |
 | Codex (`codex`), Copilot CLI (`copilot`) | set up as their documentation says, not tried in practice yet |
 | Antigravity CLI (`agy`) | several accounts are not confirmed: it may keep its login in the keyring of your system, outside the profile |
 

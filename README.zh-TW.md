@@ -108,7 +108,7 @@ janus remove --purge work    # 詢問後，連資料夾一起刪除
 
 | 工具 | |
 | --- | --- |
-| Claude Code（`claude`） | 已實際用於多個帳號 |
+| Claude Code（`claude`） | 在 Linux 上已實際用於多個帳號；在 macOS 和 Windows 上只測試過 Janus 本身，還沒有搭配它使用 |
 | Codex（`codex`）、Copilot CLI（`copilot`） | 依官方文件設定，還沒有實際試過 |
 | Antigravity CLI（`agy`） | 還不確定能不能使用多個帳號：它可能把登入存在系統的鑰匙圈，不在帳號設定裡 |
 
