@@ -88,11 +88,15 @@ func TestUninstallLeavesWhatAnotherToolManages(t *testing.T) {
 	if err := os.Remove(link); err != nil {
 		t.Fatal(err)
 	}
-	elsewhere := filepath.Join(tmp, "elsewhere", "janus")
+	real, err := filepath.EvalSymlinks(tmp) // on macOS the folder for temporary files is behind a link
+	if err != nil {
+		t.Fatal(err)
+	}
+	elsewhere := filepath.Join(real, "elsewhere", "janus")
 	if err := os.Symlink(elsewhere, link); err != nil {
 		t.Fatal(err)
 	}
-	_, err := svc.Uninstall(opts)
+	_, err = svc.Uninstall(opts)
 	var p problem.Error
 	if !errors.As(err, &p) || p.Key != "uninstall-not-ours" {
 		t.Errorf("%v", err)
