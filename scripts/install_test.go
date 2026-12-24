@@ -61,7 +61,10 @@ func newInstallation(t *testing.T) *installation {
 	if runtime.GOOS == "windows" {
 		t.Skip("install.sh is for Linux and macOS")
 	}
-	home := t.TempDir()
+	home, err := filepath.EvalSymlinks(t.TempDir()) // a link on macOS
+	if err != nil {
+		t.Fatal(err)
+	}
 	i := &installation{t: t, files: map[string]string{}, home: home, tmp: t.TempDir(), path: os.Getenv("PATH"),
 		target: filepath.Join(home, ".local", "bin", "janus"), name: "janus-" + runtime.GOOS + "-" + runtime.GOARCH}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -349,6 +352,7 @@ func TestStopsOnAComputerItCannotServe(t *testing.T) {
 		"it needs curl":                {strings.Replace(tools, "curl", "", 1), uname("Linux", "x86_64")},
 	} {
 		i := newInstallation(t)
+		i.release("latest/download", program(t, "2.0.0"), i.name, "janus-linux-amd64") // what c.made says it is
 		i.commands(c.tools, c.made)
 		i.stops("Janus was not installed: ", says)
 		if _, err := os.Lstat(i.target); !errors.Is(err, fs.ErrNotExist) {
